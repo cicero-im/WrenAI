@@ -9,6 +9,7 @@ import requests
 from locust import FastHttpUser, events, task
 
 from src.utils import load_env_vars
+from security import safe_requests
 
 deployment_id = str(uuid.uuid4())
 mdl_str = ""
@@ -37,7 +38,7 @@ def on_test_start(environment, **kwargs):
 
     status = "indexing"
     while status == "indexing":
-        response = requests.get(
+        response = safe_requests.get(
             f"{environment.host}/v1/semantics-preparations/{deployment_id}/status",
         )
         status = response.json()["status"]

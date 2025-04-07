@@ -16,6 +16,7 @@ import sseclient
 import streamlit as st
 import yaml
 from dotenv import load_dotenv
+from security import safe_requests
 
 WREN_AI_SERVICE_BASE_URL = "http://localhost:5556"
 WREN_ENGINE_API_URL = "http://localhost:8080"
@@ -28,7 +29,7 @@ load_dotenv()
 
 def with_requests(url, headers):
     """Get a streaming response for the given event feed using requests."""
-    return requests.get(url, stream=True, headers=headers)
+    return safe_requests.get(url, stream=True, headers=headers)
 
 
 def add_quotes(sql: str) -> Tuple[str, bool]:
@@ -130,7 +131,7 @@ def get_data_from_wren_engine(
         quoted_sql, no_error = add_quotes(sql)
         assert no_error, f"Error in adding quotes to SQL: {sql}"
 
-        response = requests.get(
+        response = safe_requests.get(
             f"{WREN_ENGINE_API_URL}/v1/mdl/preview",
             json={
                 "sql": quoted_sql,
@@ -514,7 +515,7 @@ def prepare_semantics(mdl_json: dict):
         not st.session_state["semantics_preparation_status"]
         or st.session_state["semantics_preparation_status"] == "indexing"
     ):
-        semantics_preparation_status_response = requests.get(
+        semantics_preparation_status_response = safe_requests.get(
             f'{WREN_AI_SERVICE_BASE_URL}/v1/semantics-preparations/{st.session_state['deployment_id']}/status'
         )
         st.session_state[
@@ -566,7 +567,7 @@ def ask(query: str, timezone: str, query_history: Optional[dict] = None):
         and asks_status != "failed"
         and asks_status != "stopped"
     ):
-        asks_status_response = requests.get(
+        asks_status_response = safe_requests.get(
             f"{WREN_AI_SERVICE_BASE_URL}/v1/asks/{query_id}/result"
         )
         assert asks_status_response.status_code == 200
@@ -617,7 +618,7 @@ def ask_feedback(sql_generation_reasoning: str, sql: str):
         and ask_feedback_status != "failed"
         and ask_feedback_status != "stopped"
     ):
-        ask_feedback_status_response = requests.get(
+        ask_feedback_status_response = safe_requests.get(
             f"{WREN_AI_SERVICE_BASE_URL}/v1/ask-feedbacks/{query_id}"
         )
         assert ask_feedback_status_response.status_code == 200
@@ -656,7 +657,7 @@ def save_sql_pair(question: str, sql: str):
     while not save_sql_pair_status or (
         save_sql_pair_status != "finished" and save_sql_pair_status != "failed"
     ):
-        save_sql_pair_status_response = requests.get(
+        save_sql_pair_status_response = safe_requests.get(
             f"{WREN_AI_SERVICE_BASE_URL}/v1/sql-pairs/{query_id}"
         )
         assert save_sql_pair_status_response.status_code == 200
@@ -733,7 +734,7 @@ def get_sql_answer(
     while not sql_answer_status or (
         sql_answer_status != "succeeded" and sql_answer_status != "failed"
     ):
-        sql_answer_status_response = requests.get(
+        sql_answer_status_response = safe_requests.get(
             f"{WREN_AI_SERVICE_BASE_URL}/v1/sql-answers/{query_id}"
         )
         assert sql_answer_status_response.status_code == 200
@@ -768,7 +769,7 @@ def ask_details():
     while (
         asks_details_status != "finished" and asks_details_status != "failed"
     ) or not asks_details_status:
-        asks_details_status_response = requests.get(
+        asks_details_status_response = safe_requests.get(
             f"{WREN_AI_SERVICE_BASE_URL}/v1/ask-details/{query_id}/result"
         )
         assert asks_details_status_response.status_code == 200
@@ -842,7 +843,7 @@ def generate_chart(
         and charts_status != "failed"
         and charts_status != "stopped"
     ):
-        charts_status_response = requests.get(
+        charts_status_response = safe_requests.get(
             f"{WREN_AI_SERVICE_BASE_URL}/v1/charts/{query_id}"
         )
         assert charts_status_response.status_code == 200
@@ -897,7 +898,7 @@ def adjust_chart(
         and charts_status != "failed"
         and charts_status != "stopped"
     ):
-        charts_status_response = requests.get(
+        charts_status_response = safe_requests.get(
             f"{WREN_AI_SERVICE_BASE_URL}/v1/chart-adjustments/{query_id}"
         )
         assert charts_status_response.status_code == 200

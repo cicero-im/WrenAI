@@ -14,6 +14,7 @@ from utils import (
     get_all_traces,
     get_langfuse_client,
 )
+from security import safe_requests
 
 
 def match_traces_spans_observations(
@@ -162,7 +163,7 @@ def rerun_chart_generation(chart_data: Dict[str, Any], language: str):
         and charts_status != "failed"
         and charts_status != "stopped"
     ):
-        charts_status_response = requests.get(
+        charts_status_response = safe_requests.get(
             f"{os.getenv('WREN_AI_SERVICE_BASE_URL', 'http://localhost:5556')}/v1/charts/{query_id}"
         )
         assert charts_status_response.status_code == 200
