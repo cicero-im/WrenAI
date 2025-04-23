@@ -28,7 +28,7 @@ load_dotenv()
 
 def with_requests(url, headers):
     """Get a streaming response for the given event feed using requests."""
-    return requests.get(url, stream=True, headers=headers)
+    return requests.get(url, stream=True, headers=headers, timeout=60)
 
 
 def add_quotes(sql: str) -> Tuple[str, bool]:
@@ -60,7 +60,7 @@ def _update_wren_engine_configs(configs: list[dict]):
     response = requests.patch(
         f"{WREN_ENGINE_API_URL}/v1/config",
         json=configs,
-    )
+    timeout=60)
 
     assert response.status_code == 200
 
@@ -137,7 +137,7 @@ def get_data_from_wren_engine(
                 "manifest": manifest,
                 "limit": limit,
             },
-        )
+        timeout=60)
 
         assert response.status_code == 200, response.text
 
@@ -160,7 +160,7 @@ def get_data_from_wren_engine(
                 "connectionInfo": _get_connection_info(dataset_type),
                 "limit": limit,
             },
-        )
+        timeout=60)
 
         assert response.status_code == 200, response.text
 
@@ -420,7 +420,7 @@ def generate_mdl_metadata(mdl_model_json: dict):
             "model": mdl_model_json["name"],
             "identifiers": identifiers,
         },
-    )
+    timeout=60)
 
     assert generate_mdl_metadata_response.status_code == 200
 
@@ -472,7 +472,7 @@ CREATE TABLE dept_manager AS FROM read_parquet('https://assets.getwren.ai/sample
     response = requests.put(
         f"{WREN_ENGINE_API_URL}/v1/data-source/duckdb/settings/init-sql",
         data=init_sqls[dataset_name],
-    )
+    timeout=60)
 
     assert response.status_code == 200, response.text
 
@@ -503,7 +503,7 @@ def prepare_semantics(mdl_json: dict):
             "mdl": orjson.dumps(mdl_json).decode("utf-8"),
             "id": st.session_state["deployment_id"],
         },
-    )
+    timeout=60)
 
     assert semantics_preparation_response.status_code == 200
     assert (
@@ -515,8 +515,8 @@ def prepare_semantics(mdl_json: dict):
         or st.session_state["semantics_preparation_status"] == "indexing"
     ):
         semantics_preparation_status_response = requests.get(
-            f'{WREN_AI_SERVICE_BASE_URL}/v1/semantics-preparations/{st.session_state['deployment_id']}/status'
-        )
+            f'{WREN_AI_SERVICE_BASE_URL}/v1/semantics-preparations/{st.session_state['deployment_id']}/status', 
+        timeout=60)
         st.session_state[
             "semantics_preparation_status"
         ] = semantics_preparation_status_response.json()["status"]
@@ -555,7 +555,7 @@ def ask(query: str, timezone: str, query_history: Optional[dict] = None):
                 },
             },
         },
-    )
+    timeout=60)
 
     assert asks_response.status_code == 200
     query_id = asks_response.json()["query_id"]
@@ -567,8 +567,8 @@ def ask(query: str, timezone: str, query_history: Optional[dict] = None):
         and asks_status != "stopped"
     ):
         asks_status_response = requests.get(
-            f"{WREN_AI_SERVICE_BASE_URL}/v1/asks/{query_id}/result"
-        )
+            f"{WREN_AI_SERVICE_BASE_URL}/v1/asks/{query_id}/result", 
+        timeout=60)
         assert asks_status_response.status_code == 200
         asks_status = asks_status_response.json()["status"]
         asks_type = asks_status_response.json()["type"]
@@ -606,7 +606,7 @@ def ask_feedback(sql_generation_reasoning: str, sql: str):
                 "language": st.session_state["language"],
             },
         },
-    )
+    timeout=60)
 
     assert ask_feedback_response.status_code == 200
     query_id = ask_feedback_response.json()["query_id"]
@@ -618,8 +618,8 @@ def ask_feedback(sql_generation_reasoning: str, sql: str):
         and ask_feedback_status != "stopped"
     ):
         ask_feedback_status_response = requests.get(
-            f"{WREN_AI_SERVICE_BASE_URL}/v1/ask-feedbacks/{query_id}"
-        )
+            f"{WREN_AI_SERVICE_BASE_URL}/v1/ask-feedbacks/{query_id}", 
+        timeout=60)
         assert ask_feedback_status_response.status_code == 200
         ask_feedback_status = ask_feedback_status_response.json()["status"]
         st.toast(f"The query processing status: {ask_feedback_status}")
@@ -647,7 +647,7 @@ def save_sql_pair(question: str, sql: str):
                 }
             ],
         },
-    )
+    timeout=60)
 
     assert save_sql_pair_response.status_code == 200
     query_id = save_sql_pair_response.json()["id"]
@@ -657,8 +657,8 @@ def save_sql_pair(question: str, sql: str):
         save_sql_pair_status != "finished" and save_sql_pair_status != "failed"
     ):
         save_sql_pair_status_response = requests.get(
-            f"{WREN_AI_SERVICE_BASE_URL}/v1/sql-pairs/{query_id}"
-        )
+            f"{WREN_AI_SERVICE_BASE_URL}/v1/sql-pairs/{query_id}", 
+        timeout=60)
         assert save_sql_pair_status_response.status_code == 200
         save_sql_pair_status = save_sql_pair_status_response.json()["status"]
         st.toast(f"The sql pair processing status: {save_sql_pair_status}")
@@ -724,7 +724,7 @@ def get_sql_answer(
                 "language": st.session_state["language"],
             },
         },
-    )
+    timeout=60)
 
     assert sql_answer_response.status_code == 200
     query_id = sql_answer_response.json()["query_id"]
@@ -734,8 +734,8 @@ def get_sql_answer(
         sql_answer_status != "succeeded" and sql_answer_status != "failed"
     ):
         sql_answer_status_response = requests.get(
-            f"{WREN_AI_SERVICE_BASE_URL}/v1/sql-answers/{query_id}"
-        )
+            f"{WREN_AI_SERVICE_BASE_URL}/v1/sql-answers/{query_id}", 
+        timeout=60)
         assert sql_answer_status_response.status_code == 200
         sql_answer_status = sql_answer_status_response.json()["status"]
         time.sleep(POLLING_INTERVAL)
@@ -759,7 +759,7 @@ def ask_details():
                 "language": st.session_state["language"],
             },
         },
-    )
+    timeout=60)
 
     assert asks_details_response.status_code == 200
     query_id = asks_details_response.json()["query_id"]
@@ -769,8 +769,8 @@ def ask_details():
         asks_details_status != "finished" and asks_details_status != "failed"
     ) or not asks_details_status:
         asks_details_status_response = requests.get(
-            f"{WREN_AI_SERVICE_BASE_URL}/v1/ask-details/{query_id}/result"
-        )
+            f"{WREN_AI_SERVICE_BASE_URL}/v1/ask-details/{query_id}/result", 
+        timeout=60)
         assert asks_details_status_response.status_code == 200
         asks_details_status = asks_details_status_response.json()["status"]
         time.sleep(POLLING_INTERVAL)
@@ -831,7 +831,7 @@ def generate_chart(
                 "language": language,
             },
         },
-    )
+    timeout=60)
 
     assert chart_response.status_code == 200
     query_id = chart_response.json()["query_id"]
@@ -843,8 +843,8 @@ def generate_chart(
         and charts_status != "stopped"
     ):
         charts_status_response = requests.get(
-            f"{WREN_AI_SERVICE_BASE_URL}/v1/charts/{query_id}"
-        )
+            f"{WREN_AI_SERVICE_BASE_URL}/v1/charts/{query_id}", 
+        timeout=60)
         assert charts_status_response.status_code == 200
         charts_status = charts_status_response.json()["status"]
         time.sleep(POLLING_INTERVAL)
@@ -886,7 +886,7 @@ def adjust_chart(
                 "language": language,
             },
         },
-    )
+    timeout=60)
 
     assert adjust_chart_response.status_code == 200
     query_id = adjust_chart_response.json()["query_id"]
@@ -898,8 +898,8 @@ def adjust_chart(
         and charts_status != "stopped"
     ):
         charts_status_response = requests.get(
-            f"{WREN_AI_SERVICE_BASE_URL}/v1/chart-adjustments/{query_id}"
-        )
+            f"{WREN_AI_SERVICE_BASE_URL}/v1/chart-adjustments/{query_id}", 
+        timeout=60)
         assert charts_status_response.status_code == 200
         charts_status = charts_status_response.json()["status"]
         time.sleep(POLLING_INTERVAL)

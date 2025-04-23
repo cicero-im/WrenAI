@@ -33,13 +33,13 @@ def on_test_start(environment, **kwargs):
             "mdl": mdl_str,
             "id": deployment_id,
         },
-    )
+    timeout=60)
 
     status = "indexing"
     while status == "indexing":
         response = requests.get(
             f"{environment.host}/v1/semantics-preparations/{deployment_id}/status",
-        )
+        timeout=60)
         status = response.json()["status"]
 
     logging.info(f"Indexing status: {status}")

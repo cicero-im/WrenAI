@@ -533,7 +533,7 @@ def prepare_duckdb_session_sql(api_endpoint: str):
     response = requests.put(
         f"{api_endpoint}/v1/data-source/duckdb/settings/session-sql",
         data=session_sql,
-    )
+    timeout=60)
 
     assert response.status_code == 200, response.text
 
@@ -546,7 +546,7 @@ def prepare_duckdb_init_sql(api_endpoint: str, db: str):
     response = requests.put(
         f"{api_endpoint}/v1/data-source/duckdb/settings/init-sql",
         data=init_sql,
-    )
+    timeout=60)
 
     assert response.status_code == 200, response.text
 

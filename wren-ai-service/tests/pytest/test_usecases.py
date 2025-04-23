@@ -23,7 +23,7 @@ from demo.utils import (
 
 def is_ai_service_ready(url: str):
     try:
-        response = requests.get(f"{url}/health")
+        response = requests.get(f"{url}/health", timeout=60)
         return response.status_code == 200
     except requests.exceptions.ConnectionError:
         return False
@@ -90,14 +90,14 @@ def deploy_mdl(mdl_str: str, url: str):
     response = requests.post(
         f"{url}/v1/semantics-preparations",
         json={"mdl": mdl_str, "id": semantics_preperation_id},
-    )
+    timeout=60)
     assert response.status_code == 200
 
     status = "indexing"
     while status == "indexing":
         response = requests.get(
-            f"{url}/v1/semantics-preparations/{semantics_preperation_id}/status"
-        )
+            f"{url}/v1/semantics-preparations/{semantics_preperation_id}/status", 
+        timeout=60)
 
         assert response.status_code == 200
         status = response.json()["status"]
