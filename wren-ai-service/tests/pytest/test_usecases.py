@@ -19,11 +19,12 @@ from demo.utils import (
     _replace_wren_engine_env_variables,
     _update_wren_engine_configs,
 )
+from security import safe_requests
 
 
 def is_ai_service_ready(url: str):
     try:
-        response = requests.get(f"{url}/health")
+        response = safe_requests.get(f"{url}/health")
         return response.status_code == 200
     except requests.exceptions.ConnectionError:
         return False
@@ -95,7 +96,7 @@ def deploy_mdl(mdl_str: str, url: str):
 
     status = "indexing"
     while status == "indexing":
-        response = requests.get(
+        response = safe_requests.get(
             f"{url}/v1/semantics-preparations/{semantics_preperation_id}/status"
         )
 
