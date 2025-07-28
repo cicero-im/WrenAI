@@ -151,7 +151,7 @@ def rerun_chart_generation(chart_data: Dict[str, Any], language: str):
                 "language": language,
             },
         },
-    )
+    timeout=60)
 
     assert chart_response.status_code == 200
     query_id = chart_response.json()["query_id"]
@@ -163,8 +163,8 @@ def rerun_chart_generation(chart_data: Dict[str, Any], language: str):
         and charts_status != "stopped"
     ):
         charts_status_response = requests.get(
-            f"{os.getenv('WREN_AI_SERVICE_BASE_URL', 'http://localhost:5556')}/v1/charts/{query_id}"
-        )
+            f"{os.getenv('WREN_AI_SERVICE_BASE_URL', 'http://localhost:5556')}/v1/charts/{query_id}", 
+        timeout=60)
         assert charts_status_response.status_code == 200
         charts_status = charts_status_response.json()["status"]
         time.sleep(POLLING_INTERVAL)
