@@ -1,6 +1,5 @@
 import asyncio
 import logging
-import random
 import time
 import uuid
 
@@ -13,6 +12,7 @@ from src.web.v1.services.ask import (
     AskResultRequest,
     AskResultResponse,
 )
+import secrets
 
 logger = logging.getLogger("wren-ai-service")
 router = APIRouter()
@@ -39,7 +39,7 @@ async def dummy_ask_task(ask_request: AskRequest):
     with await asyncio.to_thread(time.sleep, 0.5) added, number of finished task is about 230
     with await asyncio.to_thread(time.sleep, 1) added, number of finished task is about 240-250
     """
-    await asyncio.sleep(random.randint(3, 7))
+    await asyncio.sleep(secrets.SystemRandom().randint(3, 7))
 
     # SYNC_SLEEP_TIME = 0.5
     # time.sleep(SYNC_SLEEP_TIME)
